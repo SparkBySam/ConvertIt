@@ -38,6 +38,10 @@ enum ConversionEngine {
             return convertFuelEconomy(value: value, from: from, to: to, decimalPlaces: decimalPlaces)
         }
 
+        if from.isNumberBase, to.isNumberBase {
+            return convertNumberBase(raw: formatIntegerRaw(value), from: from, to: to)
+        }
+
         if let fromBytes = storageBytesPerUnit(from, binary: dataSizeBinary),
            let toBytes = storageBytesPerUnit(to, binary: dataSizeBinary) {
             let bytes = value * fromBytes
@@ -136,6 +140,61 @@ enum ConversionEngine {
         )
     }
 
+    /// Integer number-base conversion (decimal / binary / octal / hex).
+    static func convertNumberBase(
+        raw: String,
+        from: ConversionUnit,
+        to: ConversionUnit
+    ) -> ConversionResult? {
+        guard from.isNumberBase, to.isNumberBase else { return nil }
+        guard let integer = parseInteger(raw, base: from) else { return nil }
+        let formatted = formatInteger(integer, base: to)
+        return ConversionResult(
+            value: "\(formatted) \(to.shortLabel)",
+            detail: "\(raw.trimmingCharacters(in: .whitespacesAndNewlines)) \(from.shortLabel) → \(to.shortLabel)"
+        )
+    }
+
+    private static func parseInteger(_ raw: String, base unit: ConversionUnit) -> UInt64? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        text = text.replacingOccurrences(of: ",", with: "")
+        text = text.replacingOccurrences(of: " ", with: "")
+
+        switch unit {
+        case .decimalBase:
+            if text.hasPrefix("0x") || text.hasPrefix("0b") || text.hasPrefix("0o") { return nil }
+            return UInt64(text, radix: 10)
+        case .binaryBase:
+            if text.hasPrefix("0b") { text = String(text.dropFirst(2)) }
+            return UInt64(text, radix: 2)
+        case .octalBase:
+            if text.hasPrefix("0o") { text = String(text.dropFirst(2)) }
+            return UInt64(text, radix: 8)
+        case .hexadecimalBase:
+            if text.hasPrefix("0x") { text = String(text.dropFirst(2)) }
+            return UInt64(text, radix: 16)
+        default:
+            return nil
+        }
+    }
+
+    private static func formatInteger(_ value: UInt64, base unit: ConversionUnit) -> String {
+        switch unit {
+        case .decimalBase: String(value, radix: 10)
+        case .binaryBase: String(value, radix: 2)
+        case .octalBase: String(value, radix: 8)
+        case .hexadecimalBase: String(value, radix: 16)
+        default: String(value)
+        }
+    }
+
+    private static func formatIntegerRaw(_ value: Double) -> String {
+        if value >= 0, value <= Double(UInt64.max), value.rounded() == value {
+            return String(UInt64(value))
+        }
+        return String(format: "%.0f", value)
+    }
+
     private static func toBase(value: Double, unit: ConversionUnit) -> Double? {
         switch unit {
         case .fahrenheit: (value - 32) * 5 / 9 + 273.15
@@ -144,12 +203,19 @@ enum ConversionEngine {
         case .miles: value * 1609.344
         case .kilometers: value * 1000
         case .meters: value
+        case .centimeters: value * 0.01
+        case .millimeters: value * 0.001
+        case .yards: value * 0.9144
         case .feet: value * 0.3048
         case .inches: value * 0.0254
+        case .nauticalMiles: value * 1852
         case .pounds: value * 453.59237
         case .kilograms: value * 1000
         case .ounces: value * 28.349523125
         case .grams: value
+        case .stones: value * 6350.29318
+        case .metricTons: value * 1_000_000
+        case .shortTons: value * 907_184.74
         case .cups: value * 236.5882365
         case .milliliters: value
         case .liters: value * 1000
@@ -171,6 +237,17 @@ enum ConversionEngine {
         case .kilowattHours: value * 3_600_000
         case .megajoules: value * 1_000_000
         case .kilocalories: value * 4184
+        case .watts: value
+        case .kilowatts: value * 1000
+        case .horsepower: value * 745.6998715822702
+        case .metricHorsepower: value * 735.49875
+        case .degrees: value * .pi / 180
+        case .radians: value
+        case .hertz: value
+        case .kilohertz: value * 1_000
+        case .megahertz: value * 1_000_000
+        case .gigahertz: value * 1_000_000_000
+        case .decimalBase, .binaryBase, .octalBase, .hexadecimalBase: nil
         case .milesPerGallon, .litersPer100Km: nil
         case .currency, .timeZone: nil
         }
@@ -190,10 +267,18 @@ enum ConversionEngine {
             return (base / 1000, nil)
         case .meters:
             return (base, nil)
+        case .centimeters:
+            return (base / 0.01, nil)
+        case .millimeters:
+            return (base / 0.001, nil)
+        case .yards:
+            return (base / 0.9144, nil)
         case .feet:
             return (base / 0.3048, nil)
         case .inches:
             return (base / 0.0254, nil)
+        case .nauticalMiles:
+            return (base / 1852, nil)
         case .pounds:
             return (base / 453.59237, nil)
         case .kilograms:
@@ -202,6 +287,12 @@ enum ConversionEngine {
             return (base / 28.349523125, nil)
         case .grams:
             return (base, nil)
+        case .stones:
+            return (base / 6350.29318, nil)
+        case .metricTons:
+            return (base / 1_000_000, nil)
+        case .shortTons:
+            return (base / 907_184.74, nil)
         case .cups:
             return (base / 236.5882365, nil)
         case .milliliters:
@@ -243,6 +334,28 @@ enum ConversionEngine {
             return (base / 1_000_000, nil)
         case .kilocalories:
             return (base / 4184, nil)
+        case .watts:
+            return (base, nil)
+        case .kilowatts:
+            return (base / 1000, nil)
+        case .horsepower:
+            return (base / 745.6998715822702, nil)
+        case .metricHorsepower:
+            return (base / 735.49875, nil)
+        case .degrees:
+            return (base * 180 / .pi, nil)
+        case .radians:
+            return (base, nil)
+        case .hertz:
+            return (base, nil)
+        case .kilohertz:
+            return (base / 1_000, nil)
+        case .megahertz:
+            return (base / 1_000_000, nil)
+        case .gigahertz:
+            return (base / 1_000_000_000, nil)
+        case .decimalBase, .binaryBase, .octalBase, .hexadecimalBase:
+            return nil
         case .milesPerGallon, .litersPer100Km:
             return nil
         case .currency, .timeZone:

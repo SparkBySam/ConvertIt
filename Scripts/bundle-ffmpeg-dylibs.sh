@@ -94,7 +94,12 @@ verify_bundled_ffmpeg_layout() {
     return 1
   fi
 
-  ad_hoc_sign "${resources_dir}/ffmpeg"
+  HELPER_ENTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/ffmpeg-helper.entitlements"
+  if [[ -f "${HELPER_ENTS}" ]]; then
+    codesign --force --sign - --entitlements "${HELPER_ENTS}" "${resources_dir}/ffmpeg" 2>/dev/null || true
+  else
+    ad_hoc_sign "${resources_dir}/ffmpeg"
+  fi
   for lib in "${frameworks_dir}"/*.dylib; do
     [[ -e "${lib}" ]] || continue
     ad_hoc_sign "${lib}"

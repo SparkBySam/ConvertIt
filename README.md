@@ -9,7 +9,7 @@ macOS menu bar app for instant unit/currency conversions and batch media work �
 
 - **Quick mode** — type conversions in plain language (`72f to c`, `10km to mi`)
 - **Guided mode** — pick a category and units from menus
-- **14 conversion categories** — temperature, distance, weight, volume, data size, speed, area, pressure, energy, fuel economy, time zones, currency, percentage, tip
+- **18 conversion categories** — temperature, distance, weight, volume, data size, speed, area, pressure, energy, power, angle, frequency, number base, fuel economy, time zones, currency, percentage, tip
 - **Live currency rates** via [Frankfurter](https://frankfurter.dev) (ECB reference rates), cached locally for 24 hours
 - **Media Convert** — batch convert images, video, and audio (AVFoundation + bundled LGPL FFmpeg)
 - **Spreadsheets** — CSV, TSV, and Excel (XLSX)
@@ -20,9 +20,9 @@ Privacy-first: conversions run on-device. No accounts, analytics SDKs, or file u
 
 ## Requirements
 
-- macOS 14 or later
-- Xcode 16+ (to build from source)
-- Apple Silicon or Intel
+- macOS 14 Sonoma or later (tested through macOS 27 Golden Gate)
+- Xcode 27+ recommended (to build from source)
+- Apple Silicon or Intel (Intel Macs run ConvertIt on macOS 14–26; macOS 27 itself is Apple silicon–only)
 
 ## Open & run
 
@@ -78,8 +78,20 @@ Website downloads and changelog are maintained in the separate `convertit-site` 
 
 ## Version
 
-Current marketing version: **1.1.1**  
+Current marketing version: **1.2.0**  
 Bundle ID: `sparkcustomer.com.Convert-It`
+
+## Mac App Store
+
+Submission kit (screenshots, listing copy, checklist):
+
+```bash
+open AppStore/SUBMISSION.md
+open AppStore/METADATA.md
+open AppStore/screenshots
+```
+
+Upload a **Mac App Store** signed build via Xcode Organizer (App Store Connect), not the Developer ID DMG used on the website. See `Scripts/ExportOptions-mas.plist`.
 
 ## License
 

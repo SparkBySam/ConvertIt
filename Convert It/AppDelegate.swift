@@ -65,6 +65,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         switch QuickInputParser.parse(text) {
         case .conversion(let parsed):
+            if parsed.fromUnit.isNumberBase, parsed.toUnit.isNumberBase {
+                return ConversionEngine.convertNumberBase(
+                    raw: String(format: "%.0f", parsed.value),
+                    from: parsed.fromUnit,
+                    to: parsed.toUnit
+                )?.value
+            }
             return ConversionEngine.convert(
                 value: parsed.value,
                 from: parsed.fromUnit,
@@ -72,6 +79,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 dataSizeBinary: settings.dataSizeBinary,
                 decimalPlaces: decimalPlaces
             )?.value
+        case .numberBase(let raw, let from, let to):
+            return ConversionEngine.convertNumberBase(raw: raw, from: from, to: to)?.value
         case .percentage(let mode, let a, let b):
             return CalculatorEngine.percentage(mode: mode, a: a, b: b, decimalPlaces: decimalPlaces)?.value
         case .tip(let bill, let percent, let split):

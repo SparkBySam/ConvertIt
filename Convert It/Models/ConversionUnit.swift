@@ -7,12 +7,19 @@ enum ConversionUnit: Hashable, Identifiable {
     case miles
     case kilometers
     case meters
+    case centimeters
+    case millimeters
+    case yards
     case feet
     case inches
+    case nauticalMiles
     case pounds
     case kilograms
     case ounces
     case grams
+    case stones
+    case metricTons
+    case shortTons
     case cups
     case milliliters
     case liters
@@ -40,6 +47,20 @@ enum ConversionUnit: Hashable, Identifiable {
     case kilowattHours
     case megajoules
     case kilocalories
+    case watts
+    case kilowatts
+    case horsepower
+    case metricHorsepower
+    case degrees
+    case radians
+    case hertz
+    case kilohertz
+    case megahertz
+    case gigahertz
+    case decimalBase
+    case binaryBase
+    case octalBase
+    case hexadecimalBase
     case milesPerGallon
     case litersPer100Km
     case currency(String)
@@ -64,12 +85,19 @@ enum ConversionUnit: Hashable, Identifiable {
         case .miles: "Miles"
         case .kilometers: "Kilometers"
         case .meters: "Meters"
+        case .centimeters: "Centimeters"
+        case .millimeters: "Millimeters"
+        case .yards: "Yards"
         case .feet: "Feet"
         case .inches: "Inches"
+        case .nauticalMiles: "Nautical Miles"
         case .pounds: "Pounds"
         case .kilograms: "Kilograms"
         case .ounces: "Ounces"
         case .grams: "Grams"
+        case .stones: "Stones"
+        case .metricTons: "Metric Tons"
+        case .shortTons: "US Tons"
         case .cups: "Cups"
         case .milliliters: "Milliliters"
         case .liters: "Liters"
@@ -97,6 +125,20 @@ enum ConversionUnit: Hashable, Identifiable {
         case .kilowattHours: "kWh"
         case .megajoules: "MJ"
         case .kilocalories: "kcal"
+        case .watts: "Watts"
+        case .kilowatts: "Kilowatts"
+        case .horsepower: "Horsepower"
+        case .metricHorsepower: "Metric HP (PS)"
+        case .degrees: "Degrees"
+        case .radians: "Radians"
+        case .hertz: "Hertz"
+        case .kilohertz: "Kilohertz"
+        case .megahertz: "Megahertz"
+        case .gigahertz: "Gigahertz"
+        case .decimalBase: "Decimal"
+        case .binaryBase: "Binary"
+        case .octalBase: "Octal"
+        case .hexadecimalBase: "Hexadecimal"
         case .milesPerGallon: "MPG"
         case .litersPer100Km: "L/100km"
         case .currency(let code): code
@@ -113,12 +155,19 @@ enum ConversionUnit: Hashable, Identifiable {
         case .miles: "mi"
         case .kilometers: "km"
         case .meters: "m"
+        case .centimeters: "cm"
+        case .millimeters: "mm"
+        case .yards: "yd"
         case .feet: "ft"
         case .inches: "in"
+        case .nauticalMiles: "nmi"
         case .pounds: "lbs"
         case .kilograms: "kg"
         case .ounces: "oz"
         case .grams: "g"
+        case .stones: "st"
+        case .metricTons: "t"
+        case .shortTons: "ton"
         case .cups: "cup"
         case .milliliters: "ml"
         case .liters: "L"
@@ -146,6 +195,20 @@ enum ConversionUnit: Hashable, Identifiable {
         case .kilowattHours: "kWh"
         case .megajoules: "MJ"
         case .kilocalories: "kcal"
+        case .watts: "W"
+        case .kilowatts: "kW"
+        case .horsepower: "hp"
+        case .metricHorsepower: "PS"
+        case .degrees: "°"
+        case .radians: "rad"
+        case .hertz: "Hz"
+        case .kilohertz: "kHz"
+        case .megahertz: "MHz"
+        case .gigahertz: "GHz"
+        case .decimalBase: "dec"
+        case .binaryBase: "bin"
+        case .octalBase: "oct"
+        case .hexadecimalBase: "hex"
         case .milesPerGallon: "mpg"
         case .litersPer100Km: "L/100km"
         case .currency(let code): code
@@ -159,6 +222,13 @@ enum ConversionUnit: Hashable, Identifiable {
         return nil
     }
 
+    var isNumberBase: Bool {
+        switch self {
+        case .decimalBase, .binaryBase, .octalBase, .hexadecimalBase: true
+        default: false
+        }
+    }
+
     var aliases: [String] {
         switch self {
         case .fahrenheit: return ["f", "fahrenheit", "°f", "degf"]
@@ -167,12 +237,19 @@ enum ConversionUnit: Hashable, Identifiable {
         case .miles: return ["mi", "mile", "miles"]
         case .kilometers: return ["km", "kilometer", "kilometers", "kilometre", "kilometres"]
         case .meters: return ["m", "meter", "meters", "metre", "metres"]
+        case .centimeters: return ["cm", "centimeter", "centimeters", "centimetre", "centimetres"]
+        case .millimeters: return ["mm", "millimeter", "millimeters", "millimetre", "millimetres"]
+        case .yards: return ["yd", "yard", "yards"]
         case .feet: return ["ft", "foot", "feet"]
         case .inches: return ["in", "inch", "inches"]
+        case .nauticalMiles: return ["nmi", "nm", "nautical mile", "nautical miles"]
         case .pounds: return ["lb", "lbs", "pound", "pounds"]
         case .kilograms: return ["kg", "kilogram", "kilograms"]
         case .ounces: return ["oz", "ounce", "ounces"]
         case .grams: return ["g", "gram", "grams"]
+        case .stones: return ["st", "stone", "stones"]
+        case .metricTons: return ["t", "tonne", "tonnes", "metric ton", "metric tons", "mt"]
+        case .shortTons: return ["ton", "tons", "us ton", "us tons", "short ton", "short tons"]
         case .cups: return ["cup", "cups"]
         case .milliliters: return ["ml", "milliliter", "milliliters", "millilitre", "millilitres"]
         case .liters: return ["l", "liter", "liters", "litre", "litres"]
@@ -200,6 +277,20 @@ enum ConversionUnit: Hashable, Identifiable {
         case .kilowattHours: return ["kwh", "kilowatt hour", "kilowatt hours", "kilowatt-hour"]
         case .megajoules: return ["mj", "megajoule", "megajoules"]
         case .kilocalories: return ["kcal", "kilocalorie", "kilocalories", "calorie", "calories"]
+        case .watts: return ["w", "watt", "watts"]
+        case .kilowatts: return ["kw", "kilowatt", "kilowatts"]
+        case .horsepower: return ["hp", "bhp", "horsepower", "mechanical hp"]
+        case .metricHorsepower: return ["ps", "cv", "metric hp", "metric horsepower"]
+        case .degrees: return ["deg", "degree", "degrees", "°"]
+        case .radians: return ["rad", "radian", "radians"]
+        case .hertz: return ["hz", "hertz"]
+        case .kilohertz: return ["khz", "kilohertz"]
+        case .megahertz: return ["mhz", "megahertz"]
+        case .gigahertz: return ["ghz", "gigahertz"]
+        case .decimalBase: return ["dec", "decimal", "base10", "base 10"]
+        case .binaryBase: return ["bin", "binary", "base2", "base 2"]
+        case .octalBase: return ["oct", "octal", "base8", "base 8"]
+        case .hexadecimalBase: return ["hex", "hexadecimal", "base16", "base 16"]
         case .milesPerGallon: return ["mpg", "mile per gallon", "miles per gallon", "mi/gal"]
         case .litersPer100Km: return ["l/100km", "l100km", "liters per 100km", "litres per 100km", "lp100"]
         case .currency(let code):

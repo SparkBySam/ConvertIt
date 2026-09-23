@@ -164,7 +164,7 @@ struct MediaModeView: View {
                 mediaDefaultRow("Max image dimension") {
                     HStack(spacing: 8) {
                         TextField("0 = original", text: $maxDimensionText)
-                            .textFieldStyle(.roundedBorder)
+                            .convertItTextFieldStyle()
                             .frame(maxWidth: 100)
                             .onChange(of: maxDimensionText) { _, newValue in
                                 let digits = newValue.filter(\.isNumber)
@@ -185,7 +185,7 @@ struct MediaModeView: View {
                         FilenamePatternHelpButton(mode: .convert)
                     }
                     TextField("{name}-converted.{ext}", text: $settings.mediaOutputFilenamePattern)
-                        .textFieldStyle(.roundedBorder)
+                        .convertItTextFieldStyle()
                         .font(.caption)
                 }
 
@@ -384,7 +384,7 @@ struct MediaModeView: View {
                     FilenamePatternHelpButton(mode: .rename)
                 }
                 TextField("{name}", text: $settings.renameOutputFilenamePattern)
-                    .textFieldStyle(.roundedBorder)
+                    .convertItTextFieldStyle()
                     .font(.caption)
                     .onChange(of: settings.renameOutputFilenamePattern) { _, newValue in
                         renameOptions.pattern = newValue
@@ -408,7 +408,7 @@ struct MediaModeView: View {
 
                     if !files.isEmpty {
                         TextField("Preset name", text: $presetName)
-                            .textFieldStyle(.roundedBorder)
+                            .convertItTextFieldStyle()
                             .font(.caption)
                         Button("Save") {
                             let name = presetName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -427,7 +427,7 @@ struct MediaModeView: View {
                     TextField("Prefix", text: $renameOptions.prefix)
                     TextField("Suffix", text: $renameOptions.suffix)
                 }
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 4) {
@@ -437,14 +437,14 @@ struct MediaModeView: View {
                         FilenamePatternHelpButton(mode: .rename)
                     }
                     TextField("{name}-{nn}", text: $renameOptions.pattern)
-                        .textFieldStyle(.roundedBorder)
+                        .convertItTextFieldStyle()
                 }
 
                 HStack {
                     TextField("Find", text: $renameOptions.find)
                     TextField("Replace", text: $renameOptions.replace)
                 }
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
 
                 Stepper("Start number: \(renameOptions.startNumber)", value: $renameOptions.startNumber, in: 0...9999)
 
@@ -453,7 +453,7 @@ struct MediaModeView: View {
 
                 if !renameOptions.keepExtension {
                     TextField("New extension", text: $renameOptions.newExtension)
-                        .textFieldStyle(.roundedBorder)
+                        .convertItTextFieldStyle()
                 }
 
                 if !renamePreview.isEmpty {
@@ -626,7 +626,7 @@ struct MediaModeView: View {
                         }
                     }
                 TextField("90", text: $qualityText)
-                    .textFieldStyle(.roundedBorder)
+                    .convertItTextFieldStyle()
                     .frame(maxWidth: 44)
                     .multilineTextAlignment(.trailing)
                     .onChange(of: qualityText) { _, newValue in

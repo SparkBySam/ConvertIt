@@ -16,7 +16,7 @@ struct ManualTimeField: View {
 
             HStack(spacing: 4) {
                 TextField(label, text: $text)
-                    .textFieldStyle(.roundedBorder)
+                    .convertItTextFieldStyle()
                     .frame(width: 44)
                     .multilineTextAlignment(.center)
                     .font(.body.monospacedDigit())

@@ -22,7 +22,7 @@ struct TimeZonePickerView: View {
                 .foregroundStyle(.secondary)
 
             TextField("Search \(title.lowercased()) timezone", text: $searchText)
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
 
             Picker(title, selection: $selection) {
                 ForEach(options.prefix(60), id: \.self) { id in

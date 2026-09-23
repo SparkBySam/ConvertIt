@@ -22,12 +22,20 @@ final class StatusItemController: NSObject {
         isInstalled = true
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.autosaveName = "ConvertItMainStatusItem"
         item.button?.image = NSImage(
             systemSymbolName: settings.menuBarIconStyle.systemName,
             accessibilityDescription: "ConvertIt"
         )
-        item.button?.target = self
-        item.button?.action = #selector(togglePopover)
+
+        // macOS 27+: AppKit owns click → expanded session (keyboard nav + menu bar).
+        // Older macOS: classic button target/action toggle.
+        if #available(macOS 27.0, *) {
+            item.expandedInterfaceDelegate = self
+        } else {
+            item.button?.target = self
+            item.button?.action = #selector(togglePopover)
+        }
         statusItem = item
 
         HotKeyManager.shared.onHotKey = { [weak self] in
@@ -78,6 +86,7 @@ final class StatusItemController: NSObject {
 
     func showPopover() {
         guard let settings, let button = statusItem?.button else { return }
+        if popover?.isShown == true { return }
 
         if popover == nil {
             let popover = NSPopover()
@@ -99,6 +108,16 @@ final class StatusItemController: NSObject {
     }
 
     func closePopover() {
+        // Prefer ending the macOS 27 expanded session so the status item un-highlights
+        // and keyboard/menu tracking stays consistent. Session end dismisses the UI.
+        if #available(macOS 27.0, *), let session = statusItem?.expandedInterfaceSession {
+            session.cancel()
+            return
+        }
+        dismissPopoverUI()
+    }
+
+    private func dismissPopoverUI() {
         removeOutsideClickMonitors()
         popover?.performClose(nil)
     }
@@ -156,6 +175,25 @@ final class StatusItemController: NSObject {
         }
 
         closePopover()
+    }
+}
+
+@available(macOS 27.0, *)
+extension StatusItemController: NSStatusItemExpandedInterfaceDelegate {
+    nonisolated func statusItem(
+        _ statusItem: NSStatusItem,
+        didBegin session: NSStatusItemExpandedInterfaceSession
+    ) {
+        Task { @MainActor in
+            NSApp.activate(ignoringOtherApps: true)
+            self.showPopover()
+        }
+    }
+
+    nonisolated func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
+        Task { @MainActor in
+            self.dismissPopoverUI()
+        }
     }
 }
 

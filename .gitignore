@@ -7,3 +7,4 @@ ThirdParty/FFmpeg/dist/*.tar.gz
 build/
 *.xcuserstate
 xcuserdata/
+AppStore/.venv/

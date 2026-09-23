@@ -84,6 +84,73 @@ final class RecentConversionStore {
         save()
     }
 
+    /// Like `record`, but replaces the newest item when it looks like the same
+    /// in-progress conversion being refined (e.g. typing `1` → `12` → `12f to c`).
+    func recordCoalesced(
+        query: String,
+        result: String,
+        restoreKind: RecentConversion.RestoreKind? = nil,
+        restoreData: [String: String]? = nil,
+        coalesceWindow: TimeInterval = 5
+    ) {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedResult = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedQuery.isEmpty, !trimmedResult.isEmpty, trimmedResult != "—" else { return }
+
+        if let first = items.first,
+           first.restoreKind == restoreKind,
+           Date().timeIntervalSince(first.recordedAt) <= coalesceWindow,
+           shouldCoalesce(previous: first, newQuery: trimmedQuery, newData: restoreData) {
+            items[0] = RecentConversion(
+                id: first.id,
+                query: trimmedQuery,
+                result: trimmedResult,
+                recordedAt: Date(),
+                restoreKind: restoreKind,
+                restoreData: restoreData
+            )
+            // Drop any older duplicates of the new query/result pair.
+            if items.count > 1 {
+                items = [items[0]] + items.dropFirst().filter {
+                    !($0.query == trimmedQuery && $0.result == trimmedResult)
+                }
+            }
+            if items.count > Self.limit {
+                items = Array(items.prefix(Self.limit))
+            }
+            save()
+            return
+        }
+
+        record(
+            query: trimmedQuery,
+            result: trimmedResult,
+            restoreKind: restoreKind,
+            restoreData: restoreData
+        )
+    }
+
+    private func shouldCoalesce(
+        previous: RecentConversion,
+        newQuery: String,
+        newData: [String: String]?
+    ) -> Bool {
+        let prev = previous.query.lowercased()
+        let next = newQuery.lowercased()
+        if next.hasPrefix(prev) || prev.hasPrefix(next) {
+            return true
+        }
+        // Guided value edits share the same unit pair / category shape.
+        if let prevData = previous.restoreData, let newData {
+            let keys = ["category", "from", "to", "mode", "fromTZ", "toTZ"]
+            let sameShape = keys.allSatisfy { key in
+                prevData[key] == newData[key] || (prevData[key] == nil && newData[key] == nil)
+            }
+            if sameShape { return true }
+        }
+        return false
+    }
+
     func clear() {
         items = []
         save()

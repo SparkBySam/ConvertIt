@@ -22,6 +22,7 @@ struct GuidedModeView: View {
     @State private var billAmount = "50"
     @State private var tipPercent = "20"
     @State private var splitCount = 1
+    @State private var historyRecorder = DebouncedHistoryRecorder()
 
     private var numericValue: Double? {
         Double(valueText.replacingOccurrences(of: ",", with: ""))
@@ -68,6 +69,12 @@ struct GuidedModeView: View {
             return CalculatorEngine.tip(bill: bill, tipPercent: percent, split: splitCount) ?? .empty
         case .currency:
             return .empty
+        case .numberBase:
+            return ConversionEngine.convertNumberBase(
+                raw: valueText,
+                from: fromUnit,
+                to: toUnit
+            ) ?? .empty
         default:
             guard let value = numericValue,
                   let converted = ConversionEngine.convert(
@@ -95,6 +102,10 @@ struct GuidedModeView: View {
         case .currency:
             guard numericValue != nil else { return nil }
             return "\(valueText) \(fromUnit.shortLabel) → \(toUnit.shortLabel)"
+        case .numberBase:
+            let trimmed = valueText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            return "\(trimmed) \(fromUnit.shortLabel) → \(toUnit.shortLabel)"
         default:
             guard numericValue != nil else { return nil }
             return "\(valueText) \(fromUnit.shortLabel) → \(toUnit.shortLabel)"
@@ -129,7 +140,7 @@ struct GuidedModeView: View {
             }
             .onChange(of: recordToken) { _, _ in
                 refreshCurrencyIfNeeded()
-                recordRecentIfNeeded()
+                scheduleHistoryRecord()
             }
             .onChange(of: settings.dataSizeBinary) { _, _ in
                 validateUnitSelections()
@@ -140,12 +151,15 @@ struct GuidedModeView: View {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(30))
                     now = Date()
-                    recordRecentIfNeeded()
+                    // Do not write history on live clock ticks — only on user edits.
                 }
             }
             .onChange(of: settings.timeUseManualTime) { _, useManual in
                 guard useManual else { return }
                 seedManualTimeFromClock()
+            }
+            .onDisappear {
+                flushHistoryRecord()
             }
     }
 
@@ -230,7 +244,7 @@ struct GuidedModeView: View {
     private var standardInputs: some View {
         VStack(alignment: .leading, spacing: 14) {
             TextField("Value", text: $valueText)
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
 
             HStack(spacing: 10) {
                 unitPicker("From", selection: $fromUnit)
@@ -253,7 +267,7 @@ struct GuidedModeView: View {
     private var currencyInputs: some View {
         VStack(alignment: .leading, spacing: 14) {
             TextField("Amount", text: $valueText)
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
 
             HStack(spacing: 10) {
                 unitPicker("From", selection: $fromUnit)
@@ -302,20 +316,20 @@ struct GuidedModeView: View {
 
         HStack(spacing: 8) {
             TextField(percentageMode.fieldALabel, text: $percentageA)
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
             TextField(percentageMode.fieldBLabel, text: $percentageB)
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
         }
     }
 
     @ViewBuilder
     private var tipInputs: some View {
         TextField("Bill amount", text: $billAmount)
-            .textFieldStyle(.roundedBorder)
+            .convertItTextFieldStyle()
 
         HStack(spacing: 8) {
             TextField("Tip %", text: $tipPercent)
-                .textFieldStyle(.roundedBorder)
+                .convertItTextFieldStyle()
                 .frame(maxWidth: 80)
 
             ForEach([15, 18, 20, 25], id: \.self) { preset in
@@ -396,6 +410,7 @@ struct GuidedModeView: View {
 
     private func pinCurrent() {
         guard let kind = restoreKind, let data = restoreData, let query = recentQuery else { return }
+        flushHistoryRecord()
         settings.pinnedConversions.pin(label: query, restoreKind: kind, restoreData: data)
     }
 
@@ -422,14 +437,32 @@ struct GuidedModeView: View {
                     to: to,
                     decimalPlaces: settings.resolvedDecimalPlaces
                 ) ?? .empty
-                recordRecentIfNeeded()
+                scheduleHistoryRecord()
             }
         }
     }
 
-    private func recordRecentIfNeeded() {
-        guard result != .empty, let query = recentQuery else { return }
-        settings.recentConversions.record(
+    private func scheduleHistoryRecord() {
+        guard result != .empty, let query = recentQuery else {
+            historyRecorder.cancel()
+            return
+        }
+        historyRecorder.schedule(
+            store: settings.recentConversions,
+            query: query,
+            result: result.value,
+            restoreKind: restoreKind,
+            restoreData: restoreData
+        )
+    }
+
+    private func flushHistoryRecord() {
+        guard result != .empty, let query = recentQuery else {
+            historyRecorder.cancel()
+            return
+        }
+        historyRecorder.flush(
+            store: settings.recentConversions,
             query: query,
             result: result.value,
             restoreKind: restoreKind,
@@ -652,6 +685,18 @@ struct GuidedModeView: View {
         case .energy:
             fromUnit = .kilowattHours
             toUnit = .megajoules
+        case .power:
+            fromUnit = .watts
+            toUnit = .horsepower
+        case .angle:
+            fromUnit = .degrees
+            toUnit = .radians
+        case .frequency:
+            fromUnit = .megahertz
+            toUnit = .gigahertz
+        case .numberBase:
+            fromUnit = .decimalBase
+            toUnit = .hexadecimalBase
         case .fuelEconomy:
             fromUnit = .milesPerGallon
             toUnit = .litersPer100Km

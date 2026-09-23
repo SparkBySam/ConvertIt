@@ -10,6 +10,10 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
     case area
     case pressure
     case energy
+    case power
+    case angle
+    case frequency
+    case numberBase
     case fuelEconomy
     case timeZone
     case currency
@@ -29,6 +33,10 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
         case .area: "Area"
         case .pressure: "Pressure"
         case .energy: "Energy"
+        case .power: "Power"
+        case .angle: "Angle"
+        case .frequency: "Frequency"
+        case .numberBase: "Number Base"
         case .fuelEconomy: "Fuel Economy"
         case .timeZone: "Time Zones"
         case .currency: "Currency"
@@ -38,7 +46,7 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
     }
 
     var isCalculator: Bool {
-        self == .percentage || self == .tip
+        self == .percentage || self == .tip || self == .numberBase
     }
 
     func units(dataSizeBinary: Bool = false) -> [ConversionUnit] {
@@ -46,9 +54,9 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
         case .temperature:
             return [.fahrenheit, .celsius, .kelvin]
         case .distance:
-            return [.miles, .kilometers, .meters, .feet, .inches]
+            return [.miles, .kilometers, .meters, .centimeters, .millimeters, .yards, .feet, .inches, .nauticalMiles]
         case .weight:
-            return [.pounds, .kilograms, .ounces, .grams]
+            return [.pounds, .kilograms, .ounces, .grams, .stones, .metricTons, .shortTons]
         case .volume:
             return [.cups, .milliliters, .liters, .fluidOunces, .tablespoons, .teaspoons]
         case .dataSize:
@@ -64,6 +72,14 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
             return [.psi, .bar, .kilopascals]
         case .energy:
             return [.kilowattHours, .megajoules, .kilocalories]
+        case .power:
+            return [.watts, .kilowatts, .horsepower, .metricHorsepower]
+        case .angle:
+            return [.degrees, .radians]
+        case .frequency:
+            return [.hertz, .kilohertz, .megahertz, .gigahertz]
+        case .numberBase:
+            return [.decimalBase, .binaryBase, .octalBase, .hexadecimalBase]
         case .fuelEconomy:
             return [.milesPerGallon, .litersPer100Km]
         case .currency:

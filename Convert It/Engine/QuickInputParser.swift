@@ -8,6 +8,7 @@ struct ParsedQuickInput: Equatable {
 
 enum QuickParseResult: Equatable {
     case conversion(ParsedQuickInput)
+    case numberBase(raw: String, from: ConversionUnit, to: ConversionUnit)
     case percentage(mode: PercentageMode, a: Double, b: Double)
     case tip(bill: Double, tipPercent: Double, split: Int)
     case currency(value: Double, from: String, to: String)
@@ -22,6 +23,7 @@ enum QuickInputParser {
         if let tip = parseTip(normalized) { return tip }
         if let percentage = parsePercentage(normalized) { return percentage }
         if let timeZone = parseTimeZone(normalized) { return timeZone }
+        if let numberBase = parseNumberBase(normalized) { return numberBase }
         if let conversion = parseConversion(normalized) { return conversion }
         if let reverse = parseReverseConversion(normalized) { return reverse }
         return nil
@@ -169,6 +171,70 @@ enum QuickInputParser {
             if let (a, b) = captureTwoNumbers(pattern: pattern, in: text) {
                 return .percentage(mode: mode, a: a, b: b)
             }
+        }
+
+        return nil
+    }
+
+    private static func parseNumberBase(_ normalized: String) -> QuickParseResult? {
+        guard let toRange = normalized.range(of: " to ") else { return nil }
+
+        let left = String(normalized[..<toRange.lowerBound]).trimmingCharacters(in: .whitespaces)
+        let right = String(normalized[toRange.upperBound...]).trimmingCharacters(in: .whitespaces)
+        guard !left.isEmpty, !right.isEmpty else { return nil }
+
+        // Prefixed literals: 0xff to decimal, 0b1010 to hex, 0o17 to dec
+        if left.hasPrefix("0x") || left.hasPrefix("0b") || left.hasPrefix("0o") {
+            let fromUnit: ConversionUnit
+            let raw: String
+            if left.hasPrefix("0x") {
+                fromUnit = .hexadecimalBase
+                raw = String(left.dropFirst(2))
+            } else if left.hasPrefix("0b") {
+                fromUnit = .binaryBase
+                raw = String(left.dropFirst(2))
+            } else {
+                fromUnit = .octalBase
+                raw = String(left.dropFirst(2))
+            }
+            guard !raw.isEmpty,
+                  let toUnit = ConversionUnit.resolve(alias: right, in: .numberBase) ?? ConversionUnit.resolve(alias: right),
+                  toUnit.isNumberBase else { return nil }
+            return .numberBase(raw: raw, from: fromUnit, to: toUnit)
+        }
+
+        // "255 hex to decimal" / "1010 binary to hex"
+        if let (value, fromAlias) = extractValueAndUnit(from: left),
+           let fromUnit = ConversionUnit.resolve(alias: fromAlias, in: .numberBase) ?? ConversionUnit.resolve(alias: fromAlias),
+           fromUnit.isNumberBase,
+           let toUnit = ConversionUnit.resolve(alias: right, in: .numberBase) ?? ConversionUnit.resolve(alias: right),
+           toUnit.isNumberBase {
+            let raw: String
+            switch fromUnit {
+            case .decimalBase, .binaryBase, .octalBase:
+                raw = String(format: "%.0f", value)
+            case .hexadecimalBase:
+                // Numeric-looking hex like "255 hex" — keep decimal digits as hex digits
+                raw = String(format: "%.0f", value)
+            default:
+                raw = String(format: "%.0f", value)
+            }
+            return .numberBase(raw: raw, from: fromUnit, to: toUnit)
+        }
+
+        // Bare "255 to hex" — left is only digits
+        if left.range(of: #"^-?\d+$"#, options: .regularExpression) != nil,
+           let toUnit = ConversionUnit.resolve(alias: right, in: .numberBase) ?? ConversionUnit.resolve(alias: right),
+           toUnit.isNumberBase {
+            return .numberBase(raw: left, from: .decimalBase, to: toUnit)
+        }
+
+        // Hex-looking token without 0x: "ff to decimal"
+        if left.range(of: #"^[0-9a-f]+$"#, options: .regularExpression) != nil,
+           left.contains(where: { $0.isLetter }),
+           let toUnit = ConversionUnit.resolve(alias: right, in: .numberBase) ?? ConversionUnit.resolve(alias: right),
+           toUnit.isNumberBase {
+            return .numberBase(raw: left, from: .hexadecimalBase, to: toUnit)
         }
 
         return nil

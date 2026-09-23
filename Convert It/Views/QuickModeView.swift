@@ -5,6 +5,7 @@ struct QuickModeView: View {
     @State private var input = ""
     @State private var currencyResult: ConversionResult?
     @State private var copiedFlash = false
+    @State private var historyRecorder = DebouncedHistoryRecorder()
 
     private var parsedResult: QuickParseResult? {
         QuickInputParser.parse(input)
@@ -26,6 +27,13 @@ struct QuickModeView: View {
     private var syncResult: ConversionResult {
         switch parsedResult {
         case .conversion(let parsed):
+            if parsed.fromUnit.isNumberBase, parsed.toUnit.isNumberBase {
+                return ConversionEngine.convertNumberBase(
+                    raw: String(format: "%.0f", parsed.value),
+                    from: parsed.fromUnit,
+                    to: parsed.toUnit
+                ) ?? .empty
+            }
             guard let converted = ConversionEngine.convert(
                 value: parsed.value,
                 from: parsed.fromUnit,
@@ -36,6 +44,8 @@ struct QuickModeView: View {
                 return .empty
             }
             return converted
+        case .numberBase(let raw, let from, let to):
+            return ConversionEngine.convertNumberBase(raw: raw, from: from, to: to) ?? .empty
         case .percentage(let mode, let a, let b):
             return CalculatorEngine.percentage(mode: mode, a: a, b: b, decimalPlaces: decimalPlaces) ?? .empty
         case .tip(let bill, let percent, let split):
@@ -110,14 +120,21 @@ struct QuickModeView: View {
             }
             refreshCurrencyIfNeeded()
         }
-        .onChange(of: input) { _, _ in
+        .onChange(of: input) { _, newInput in
             currencyResult = nil
             refreshCurrencyIfNeeded()
-            recordRecentIfNeeded()
+            if newInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || result == .empty {
+                historyRecorder.cancel()
+            } else {
+                scheduleHistoryRecord()
+            }
         }
         .onChange(of: result) { _, newResult in
             guard settings.autoCopyResult, newResult != .empty else { return }
             copyToPasteboard(newResult.copyText)
+        }
+        .onDisappear {
+            flushHistoryRecord()
         }
     }
 
@@ -133,6 +150,13 @@ struct QuickModeView: View {
                 "value": String(parsed.value),
                 "from": parsed.fromUnit.id,
                 "to": parsed.toUnit.id,
+            ])
+        case .numberBase(let raw, let from, let to):
+            return (.unit, [
+                "category": ConversionCategory.numberBase.rawValue,
+                "value": raw,
+                "from": from.id,
+                "to": to.id,
             ])
         case .percentage(let mode, let a, let b):
             return (.percentage, ["mode": mode.rawValue, "a": String(a), "b": String(b)])
@@ -155,6 +179,7 @@ struct QuickModeView: View {
     private func copyResultIfPossible() {
         guard settings.copyResultOnReturn else { return }
         guard result != .empty else { return }
+        flushHistoryRecord()
         copyToPasteboard(result.copyText)
         copiedFlash = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -175,6 +200,7 @@ struct QuickModeView: View {
 
     private func pinCurrent() {
         guard let (kind, data) = restorePayload else { return }
+        flushHistoryRecord()
         settings.pinnedConversions.pin(label: input, restoreKind: kind, restoreData: data)
     }
 
@@ -189,18 +215,38 @@ struct QuickModeView: View {
                     to: to,
                     decimalPlaces: decimalPlaces
                 ) ?? .empty
-                recordRecentIfNeeded()
+                scheduleHistoryRecord()
             }
         }
     }
 
-    private func recordRecentIfNeeded() {
-        guard result != .empty else { return }
-        settings.recentConversions.record(
+    private func scheduleHistoryRecord() {
+        guard result != .empty else {
+            historyRecorder.cancel()
+            return
+        }
+        let payload = restorePayload
+        historyRecorder.schedule(
+            store: settings.recentConversions,
             query: input,
             result: result.value,
-            restoreKind: .quick,
-            restoreData: ["input": input]
+            restoreKind: payload?.0 ?? .quick,
+            restoreData: payload?.1 ?? ["input": input]
+        )
+    }
+
+    private func flushHistoryRecord() {
+        guard result != .empty else {
+            historyRecorder.cancel()
+            return
+        }
+        let payload = restorePayload
+        historyRecorder.flush(
+            store: settings.recentConversions,
+            query: input,
+            result: result.value,
+            restoreKind: payload?.0 ?? .quick,
+            restoreData: payload?.1 ?? ["input": input]
         )
     }
 

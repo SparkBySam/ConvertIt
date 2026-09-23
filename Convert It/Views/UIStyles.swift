@@ -34,4 +34,14 @@ extension View {
             .allowsHitTesting(isVisible)
             .accessibilityHidden(!isVisible)
     }
+
+    /// macOS 27 soft-deprecates `.roundedBorder` in favor of `.bordered`.
+    @ViewBuilder
+    func convertItTextFieldStyle() -> some View {
+        if #available(macOS 27.0, *) {
+            textFieldStyle(.bordered)
+        } else {
+            textFieldStyle(.roundedBorder)
+        }
+    }
 }

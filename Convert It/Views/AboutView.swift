@@ -28,8 +28,6 @@ struct AboutView: View {
     var onClose: () -> Void
 
     private let cornerRadius: CGFloat = 10
-    private let amberFill = Color(red: 0.82, green: 0.58, blue: 0.18).opacity(0.32)
-    private let amberText = Color(red: 0.98, green: 0.82, blue: 0.48)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -72,18 +70,6 @@ struct AboutView: View {
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
-
-                Button(action: openTipJar) {
-                    Text("☕ Buy me a coffee")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .foregroundStyle(amberText)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 9)
-                        .background(amberFill, in: RoundedRectangle(cornerRadius: 8))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 2)
 
                 Button(action: openFeedback) {
                     Label("Send feedback or feature requests", systemImage: "envelope")
@@ -167,10 +153,6 @@ struct AboutView: View {
                 .frame(width: 88, height: 88)
                 .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
         }
-    }
-
-    private func openTipJar() {
-        openURL("https://buymeacoffee.com/sparkdev")
     }
 
     private func openFeedback() {
