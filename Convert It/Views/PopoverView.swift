@@ -62,9 +62,17 @@ struct PopoverView: View {
                 settings.showSettings.toggle()
             } label: {
                 Image(systemName: "gearshape")
+                    .overlay(alignment: .topTrailing) {
+                        if AppController.updates.availableRelease != nil {
+                            Circle()
+                                .fill(Color.accentColor)
+                                .frame(width: 6, height: 6)
+                                .offset(x: 2, y: -2)
+                        }
+                    }
             }
             .buttonStyle(.borderless)
-            .help("Settings")
+            .help(AppController.updates.availableRelease != nil ? "Settings — update available" : "Settings")
             .popover(isPresented: $settings.showSettings, arrowEdge: .top) {
                 SettingsView(settings: settings)
                     .padding(16)

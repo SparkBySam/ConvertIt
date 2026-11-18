@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         FFmpegProvisioner.prepareBundledCopyIfNeeded()
         FFmpegProvisioner.warmUp()
         StatusItemController.shared.install(settings: AppController.settings)
+        AppController.updates.start()
     }
 
     /// Services → Convert with ConvertIt (selected text).

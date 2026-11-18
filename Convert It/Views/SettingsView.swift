@@ -172,6 +172,15 @@ struct SettingsView: View {
                 Toggle("Notify when batch completes", isOn: $settings.notifyOnBatchComplete)
                     .toggleStyle(.checkbox)
 
+                if AppController.updates.isEnabled {
+                    Divider()
+                        .padding(.vertical, 4)
+
+                    SettingsSectionHeader(title: "Updates")
+
+                    UpdateSettingsSection(updates: AppController.updates)
+                }
+
                 Divider()
                     .padding(.vertical, 6)
 

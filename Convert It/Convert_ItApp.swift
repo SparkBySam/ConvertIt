@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 enum AppController {
     static let settings = AppSettings()
+    static let updates = UpdateChecker()
 }
 
 @main

@@ -56,6 +56,17 @@ struct AboutView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
+                if let release = AppController.updates.availableRelease {
+                    Button {
+                        AppController.updates.openDownload()
+                    } label: {
+                        Label("Download version \(release.version)", systemImage: "arrow.down.circle.fill")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+
                 if !AppMetadata.copyrightString.isEmpty {
                     Text(AppMetadata.copyrightString)
                         .font(.caption2)
