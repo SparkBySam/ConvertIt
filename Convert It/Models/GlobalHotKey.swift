@@ -5,9 +5,10 @@ struct GlobalHotKey: Codable, Equatable {
     var keyCode: UInt32
     var modifiers: UInt32
 
+    /// Default: Control-Option-Shift-C (⌃⌥⇧C)
     static let `default` = GlobalHotKey(
         keyCode: UInt32(kVK_ANSI_C),
-        modifiers: UInt32(cmdKey | shiftKey)
+        modifiers: UInt32(controlKey | optionKey | shiftKey)
     )
 
     var displayString: String {

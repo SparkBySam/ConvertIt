@@ -15,22 +15,19 @@
 			<key>NSMessage</key>
 			<string>convertText</string>
 			<key>NSPortName</key>
-			<string>ConvertIt</string>
+			<string>Convert It</string>
 			<key>NSSendTypes</key>
 			<array>
+				<string>public.utf8-plain-text</string>
 				<string>public.plain-text</string>
 				<string>NSStringPboardType</string>
 			</array>
 			<key>NSReturnTypes</key>
 			<array>
+				<string>public.utf8-plain-text</string>
 				<string>public.plain-text</string>
 				<string>NSStringPboardType</string>
 			</array>
-			<key>NSKeyEquivalent</key>
-			<dict>
-				<key>default</key>
-				<string></string>
-			</dict>
 		</dict>
 		<dict>
 			<key>NSMenuItem</key>
@@ -41,18 +38,14 @@
 			<key>NSMessage</key>
 			<string>convertMediaFiles</string>
 			<key>NSPortName</key>
-			<string>ConvertIt</string>
+			<string>Convert It</string>
 			<key>NSSendTypes</key>
 			<array>
 				<string>public.file-url</string>
+				<string>NSURLPboardType</string>
 			</array>
 			<key>NSReturnTypes</key>
 			<array/>
-			<key>NSKeyEquivalent</key>
-			<dict>
-				<key>default</key>
-				<string></string>
-			</dict>
 		</dict>
 	</array>
 </dict>

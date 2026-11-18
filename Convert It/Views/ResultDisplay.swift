@@ -89,6 +89,13 @@ struct ResultDisplay: View {
                     .foregroundStyle(.tertiary)
                     .lineLimit(2)
             }
+
+            if let formula = result.formula {
+                Text(formula)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)

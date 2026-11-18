@@ -43,6 +43,8 @@ final class RecentConversionStore {
     }
 
     private(set) var items: [RecentConversion] = []
+    /// Bumped when the user has done enough conversions to be asked for a rating.
+    private(set) var reviewRequestToken = 0
 
     init() {
         load()
@@ -82,6 +84,10 @@ final class RecentConversionStore {
         }
 
         save()
+
+        if ReviewPrompt.registerConversion() {
+            reviewRequestToken += 1
+        }
     }
 
     /// Like `record`, but replaces the newest item when it looks like the same

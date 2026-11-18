@@ -209,16 +209,8 @@ enum QuickInputParser {
            fromUnit.isNumberBase,
            let toUnit = ConversionUnit.resolve(alias: right, in: .numberBase) ?? ConversionUnit.resolve(alias: right),
            toUnit.isNumberBase {
-            let raw: String
-            switch fromUnit {
-            case .decimalBase, .binaryBase, .octalBase:
-                raw = String(format: "%.0f", value)
-            case .hexadecimalBase:
-                // Numeric-looking hex like "255 hex" — keep decimal digits as hex digits
-                raw = String(format: "%.0f", value)
-            default:
-                raw = String(format: "%.0f", value)
-            }
+            // Numeric-looking values (including "255 hex") keep digit text as the raw payload.
+            let raw = String(format: "%.0f", value)
             return .numberBase(raw: raw, from: fromUnit, to: toUnit)
         }
 

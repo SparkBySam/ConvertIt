@@ -78,7 +78,7 @@ Website downloads and changelog are maintained in the separate `convertit-site` 
 
 ## Version
 
-Current marketing version: **1.2.0**  
+Current marketing version: **1.3.0**  
 Bundle ID: `sparkcustomer.com.Convert-It`
 
 ## Mac App Store

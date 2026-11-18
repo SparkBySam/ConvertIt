@@ -35,12 +35,13 @@ included with or used by the Software.
 ## Section: FFmpeg (LGPLv2.1) — required
 
 ```
-FFMPEG. ConvertIt uses libraries from the FFmpeg project. FFmpeg is copyright its
+FFMPEG. ConvertIt uses code of the FFmpeg project. FFmpeg is copyright its
 respective authors and is licensed under the GNU Lesser General Public License,
 version 2.1 ("LGPLv2.1"). Licensor does not own FFmpeg.
 
 ConvertIt invokes FFmpeg as a separate command-line program for certain media
-conversions. The FFmpeg binary included with or used by ConvertIt is built without
+conversions. It does not link FFmpeg libraries into the ConvertIt application
+binary. The FFmpeg binary included with or used by ConvertIt is built without
 the GPL-only configuration options (--enable-gpl) and without non-free options
 (--enable-nonfree), as described in the corresponding source package.
 
@@ -130,7 +131,7 @@ commercial product.
 
 ```
 ConvertIt is © Sam Parker. By using ConvertIt you agree not to redistribute the app
-except as allowed by this notice. ConvertIt uses libraries from the FFmpeg project
+except as allowed by this notice. ConvertIt uses code of the FFmpeg project
 under the GNU Lesser General Public License v2.1 (LGPLv2.1). Licensor does not own
 FFmpeg. Source code for the FFmpeg binary included with ConvertIt is available at
 https://convertitapp.com/legal/ffmpeg-source. FFmpeg is © its respective authors;

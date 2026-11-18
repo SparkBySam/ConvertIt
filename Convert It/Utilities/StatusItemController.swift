@@ -40,6 +40,12 @@ final class StatusItemController: NSObject {
 
         HotKeyManager.shared.onHotKey = { [weak self] in
             NSApp.activate(ignoringOtherApps: true)
+            if let settings = self?.settings,
+               let clip = QuickConvert.parseableClipboardText() {
+                settings.pendingQuickInput = clip
+                settings.selectedTab = .convert
+                settings.unitMode = .quick
+            }
             self?.togglePopover()
         }
 

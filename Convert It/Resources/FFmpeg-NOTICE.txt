@@ -1,7 +1,7 @@
 ConvertIt — FFmpeg third-party notice
 =====================================
 
-This software uses libraries from the FFmpeg project under the LGPLv2.1.
+This software uses code of FFmpeg under the LGPLv2.1.
 
 ConvertIt invokes FFmpeg as a separate command-line process for certain video
 and audio conversions. It does not link FFmpeg libraries into the ConvertIt

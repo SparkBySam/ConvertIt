@@ -23,6 +23,21 @@ struct GuidedModeView: View {
     @State private var tipPercent = "20"
     @State private var splitCount = 1
     @State private var historyRecorder = DebouncedHistoryRecorder()
+    @State private var sessionExtraUnits: [ConversionUnit] = []
+    @State private var unitSearchTarget: UnitSearchTarget?
+    @State private var unitSearchQuery = ""
+
+    private enum UnitSearchTarget: Equatable {
+        case from
+        case to
+
+        var title: String {
+            switch self {
+            case .from: "From unit"
+            case .to: "To unit"
+            }
+        }
+    }
 
     private var numericValue: Double? {
         Double(valueText.replacingOccurrences(of: ",", with: ""))
@@ -260,7 +275,49 @@ struct GuidedModeView: View {
                 unitPicker("To", selection: $toUnit)
                     .frame(maxWidth: .infinity)
             }
+
+            if category.supportsUnitSearch {
+                HStack(spacing: 8) {
+                    Button(unitSearchTarget == .from ? "Searching from…" : "More units…") {
+                        unitSearchTarget = unitSearchTarget == .from ? nil : .from
+                        unitSearchQuery = ""
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.caption)
+
+                    Button(unitSearchTarget == .to ? "Searching to…" : "Search to…") {
+                        unitSearchTarget = unitSearchTarget == .to ? nil : .to
+                        unitSearchQuery = ""
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.caption)
+
+                    Spacer()
+                }
+
+                if let target = unitSearchTarget {
+                    unitSearchPanel(for: target)
+                }
+            }
         }
+    }
+
+    @ViewBuilder
+    private func unitSearchPanel(for target: UnitSearchTarget) -> some View {
+        UnitSearchResults(
+            category: category,
+            dataSizeBinary: settings.dataSizeBinary,
+            query: $unitSearchQuery,
+            onSelect: { unit in
+                rememberSessionUnit(unit)
+                switch target {
+                case .from: fromUnit = unit
+                case .to: toUnit = unit
+                }
+                unitSearchTarget = nil
+                unitSearchQuery = ""
+            }
+        )
     }
 
     @ViewBuilder
@@ -592,13 +649,51 @@ struct GuidedModeView: View {
     }
 
     private func applyUnitSelections(from data: [String: String]) {
-        let units = category.units(dataSizeBinary: settings.dataSizeBinary)
-        if let from = data["from"], let unit = units.first(where: { $0.id == from }) {
+        if let from = data["from"], let unit = resolveStoredUnit(id: from) {
+            rememberSessionUnit(unit)
             fromUnit = unit
         }
-        if let to = data["to"], let unit = units.first(where: { $0.id == to }) {
+        if let to = data["to"], let unit = resolveStoredUnit(id: to) {
+            rememberSessionUnit(unit)
             toUnit = unit
         }
+    }
+
+    private func resolveStoredUnit(id: String) -> ConversionUnit? {
+        if id.hasPrefix("currency-") {
+            let code = String(id.dropFirst("currency-".count))
+            return .currency(code)
+        }
+        if let entry = UnitCatalog.unit(id: id), entry.category == category {
+            return entry.conversionUnit
+        }
+        return category.units(dataSizeBinary: settings.dataSizeBinary, primaryOnly: false)
+            .first { $0.id == id }
+    }
+
+    private func rememberSessionUnit(_ unit: ConversionUnit) {
+        let primary = category.units(dataSizeBinary: settings.dataSizeBinary, primaryOnly: true)
+        guard !primary.contains(unit) else { return }
+        if !sessionExtraUnits.contains(unit) {
+            sessionExtraUnits.append(unit)
+        }
+    }
+
+    private func pickerUnits() -> [ConversionUnit] {
+        var units = category.units(dataSizeBinary: settings.dataSizeBinary, primaryOnly: true)
+        let extras = sessionExtraUnits.filter { unit in
+            unit.category == category || category.units(dataSizeBinary: settings.dataSizeBinary, primaryOnly: false).contains(unit)
+        }
+        for unit in extras where !units.contains(unit) {
+            units.append(unit)
+        }
+        for unit in [fromUnit, toUnit] where !units.contains(unit) {
+            if category.units(dataSizeBinary: settings.dataSizeBinary, primaryOnly: false).contains(unit)
+                || unit.category == category {
+                units.append(unit)
+            }
+        }
+        return units
     }
 
     private func swapUnits() {
@@ -630,7 +725,7 @@ struct GuidedModeView: View {
     }
 
     private func unitPicker(_ title: String, selection: Binding<ConversionUnit>) -> some View {
-        let units = category.units(dataSizeBinary: settings.dataSizeBinary)
+        let units = pickerUnits()
         return Picker(title, selection: selection) {
             ForEach(units) { unit in
                 Text(unit.label).tag(unit)
@@ -641,17 +736,21 @@ struct GuidedModeView: View {
     }
 
     private func validateUnitSelections() {
-        let units = category.units(dataSizeBinary: settings.dataSizeBinary)
-        guard !units.isEmpty else { return }
-        if !units.contains(fromUnit) {
-            fromUnit = units[0]
+        let allowed = category.units(dataSizeBinary: settings.dataSizeBinary, primaryOnly: false)
+        guard !allowed.isEmpty else { return }
+        let primary = allowed.filter { $0.catalogEntry?.isPrimary == true }
+        if !allowed.contains(fromUnit) && !sessionExtraUnits.contains(fromUnit) {
+            fromUnit = primary.first ?? allowed[0]
         }
-        if !units.contains(toUnit) {
-            toUnit = units.count > 1 ? units[1] : units[0]
+        if !allowed.contains(toUnit) && !sessionExtraUnits.contains(toUnit) {
+            toUnit = primary.count > 1 ? primary[1] : (primary.first ?? allowed[0])
         }
     }
 
     private func resetUnits(for category: ConversionCategory) {
+        sessionExtraUnits = []
+        unitSearchTarget = nil
+        unitSearchQuery = ""
         switch category {
         case .temperature:
             fromUnit = .fahrenheit
@@ -700,6 +799,12 @@ struct GuidedModeView: View {
         case .fuelEconomy:
             fromUnit = .milesPerGallon
             toUnit = .litersPer100Km
+        case .duration:
+            fromUnit = .hours
+            toUnit = .minutes
+        case .force:
+            fromUnit = .newtons
+            toUnit = .poundsForce
         case .currency:
             fromUnit = .currency(settings.defaultCurrencyFrom)
             toUnit = .currency(settings.defaultCurrencyTo)

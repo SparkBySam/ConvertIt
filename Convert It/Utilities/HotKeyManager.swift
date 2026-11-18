@@ -12,7 +12,7 @@ final class HotKeyManager {
 
     private init() {}
 
-    func register(keyCode: UInt32 = UInt32(kVK_ANSI_C), modifiers: UInt32 = UInt32(cmdKey | shiftKey)) {
+    func register(keyCode: UInt32 = UInt32(kVK_ANSI_C), modifiers: UInt32 = UInt32(controlKey | optionKey | shiftKey)) {
         unregister()
 
         var eventType = EventTypeSpec(

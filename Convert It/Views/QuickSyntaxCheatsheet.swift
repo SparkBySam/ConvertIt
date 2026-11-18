@@ -8,7 +8,12 @@ struct QuickSyntaxCheatsheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 cheatLine("72f to c", "Temperature")
                 cheatLine("c from 72f", "Reverse syntax")
-                cheatLine("100 mi to km", "Distance / weight / volume")
+                cheatLine("100 mi to km", "Length / weight / volume")
+                cheatLine("45 lbs to kg", "Aliases from the unit catalog")
+                cheatLine("100 m/s to mph", "Speed")
+                cheatLine("2 gal to L", "US gallons")
+                cheatLine("1 day to hours", "Time")
+                cheatLine("50 n to lbf", "Force")
                 cheatLine("1500 w to hp", "Power")
                 cheatLine("90 deg to rad", "Angle")
                 cheatLine("2.4 ghz to mhz", "Frequency")

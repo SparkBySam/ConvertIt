@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 private enum PopoverLayout {
@@ -7,6 +8,7 @@ private enum PopoverLayout {
 struct PopoverView: View {
     @Bindable var settings: AppSettings
     var onClose: (() -> Void)? = nil
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,6 +44,9 @@ struct PopoverView: View {
                 settings.pendingImportURLs = urls
                 settings.selectedTab = .media
             }
+        }
+        .onChange(of: settings.recentConversions.reviewRequestToken) { _, _ in
+            requestReview()
         }
         .onExitCommand {
             onClose?()

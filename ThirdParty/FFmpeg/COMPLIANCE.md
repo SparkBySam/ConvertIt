@@ -27,7 +27,7 @@ The build script writes:
 
 ## App / About box **(app)**
 
-- [x] About panel states: *"This software uses libraries from the FFmpeg project under the LGPLv2.1."*
+- [x] About panel states FFmpeg is used under the LGPLv2.1 (code / CLI binary, not linked libraries).
 - [x] Link to FFmpeg source download URL.
 - [x] Link to LGPLv2.1 text.
 - [x] `FFmpeg-NOTICE.txt` in app bundle.

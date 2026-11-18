@@ -1,20 +1,24 @@
 import Foundation
 
 enum ConversionCategory: String, CaseIterable, Identifiable {
+    // Everyday physical units (usage-first)
     case temperature
     case distance
     case weight
     case volume
-    case dataSize
-    case speed
     case area
+    case speed
     case pressure
     case energy
     case power
     case angle
     case frequency
-    case numberBase
+    case dataSize
     case fuelEconomy
+    case duration
+    case force
+    // ConvertIt tools / calculators
+    case numberBase
     case timeZone
     case currency
     case percentage
@@ -25,7 +29,7 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .temperature: "Temperature"
-        case .distance: "Distance"
+        case .distance: "Length"
         case .weight: "Weight"
         case .volume: "Volume"
         case .dataSize: "Data Size"
@@ -38,6 +42,8 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
         case .frequency: "Frequency"
         case .numberBase: "Number Base"
         case .fuelEconomy: "Fuel Economy"
+        case .duration: "Time"
+        case .force: "Force"
         case .timeZone: "Time Zones"
         case .currency: "Currency"
         case .percentage: "Percentage"
@@ -49,43 +55,25 @@ enum ConversionCategory: String, CaseIterable, Identifiable {
         self == .percentage || self == .tip || self == .numberBase
     }
 
-    func units(dataSizeBinary: Bool = false) -> [ConversionUnit] {
+    /// Units shown in Guided pickers by default (`primaryOnly: true`).
+    func units(dataSizeBinary: Bool = false, primaryOnly: Bool = true) -> [ConversionUnit] {
         switch self {
-        case .temperature:
-            return [.fahrenheit, .celsius, .kelvin]
-        case .distance:
-            return [.miles, .kilometers, .meters, .centimeters, .millimeters, .yards, .feet, .inches, .nauticalMiles]
-        case .weight:
-            return [.pounds, .kilograms, .ounces, .grams, .stones, .metricTons, .shortTons]
-        case .volume:
-            return [.cups, .milliliters, .liters, .fluidOunces, .tablespoons, .teaspoons]
-        case .dataSize:
-            if dataSizeBinary {
-                return [.kibibytes, .mebibytes, .gibibytes, .tebibytes]
-            }
-            return [.kilobytes, .megabytes, .gigabytes, .terabytes]
-        case .speed:
-            return [.milesPerHour, .kilometersPerHour, .knots]
-        case .area:
-            return [.squareFeet, .squareMeters, .acres, .hectares]
-        case .pressure:
-            return [.psi, .bar, .kilopascals]
-        case .energy:
-            return [.kilowattHours, .megajoules, .kilocalories]
-        case .power:
-            return [.watts, .kilowatts, .horsepower, .metricHorsepower]
-        case .angle:
-            return [.degrees, .radians]
-        case .frequency:
-            return [.hertz, .kilohertz, .megahertz, .gigahertz]
-        case .numberBase:
-            return [.decimalBase, .binaryBase, .octalBase, .hexadecimalBase]
-        case .fuelEconomy:
-            return [.milesPerGallon, .litersPer100Km]
         case .currency:
             return CurrencyRateStore.supportedCodes.map { .currency($0) }
         case .timeZone, .percentage, .tip:
             return []
+        default:
+            return UnitCatalog.units(in: self, primaryOnly: primaryOnly, dataSizeBinary: dataSizeBinary)
+                .map(\.conversionUnit)
+        }
+    }
+
+    var supportsUnitSearch: Bool {
+        switch self {
+        case .currency, .timeZone, .percentage, .tip, .numberBase:
+            false
+        default:
+            true
         }
     }
 }

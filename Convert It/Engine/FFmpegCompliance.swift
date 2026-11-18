@@ -7,7 +7,7 @@ enum FFmpegCompliance {
     static let lgplURL = URL(string: "https://convertitapp.com/legal/lgpl-2.1/")!
 
     static let aboutNotice = """
-    This software uses libraries from the FFmpeg project under the LGPLv2.1.
+    This software uses code of FFmpeg under the LGPLv2.1.
     """
 
     static let bundledNotice = """
