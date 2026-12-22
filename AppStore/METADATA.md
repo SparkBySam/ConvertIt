@@ -79,9 +79,6 @@ BUILT FOR YOUR FLOW
 • System Services: convert selected text or media files
 • Privacy-first: conversions run on your device — no account, no analytics SDK in the app
 
-ConvertIt is part of the Spark Suite.
-https://sparksuiteapps.com
-
 This software uses code of FFmpeg licensed under the LGPLv2.1. Corresponding source:
 https://convertitapp.com/legal/ffmpeg-source
 ```

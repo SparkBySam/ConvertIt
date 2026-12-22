@@ -2,8 +2,7 @@
 
 macOS menu bar app for instant unit/currency conversions and batch media work — always one hotkey away.
 
-**Website:** [convertitapp.com](https://convertitapp.com)  
-**Part of:** [Spark Suite](https://sparksuiteapps.com)
+**Website:** [convertitapp.com](https://convertitapp.com)
 
 ## Features
 

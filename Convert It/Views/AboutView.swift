@@ -129,14 +129,6 @@ struct AboutView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
-
-                Button(action: openSparkSuite) {
-                    Text("Part of the Spark Suite")
-                        .font(.system(size: 9))
-                        .foregroundStyle(.tertiary.opacity(0.7))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 8)
             }
             .frame(maxWidth: .infinity)
         }
@@ -176,10 +168,6 @@ struct AboutView: View {
 
     private func openFFmpegLicense() {
         openURL(FFmpegCompliance.lgplURL.absoluteString)
-    }
-
-    private func openSparkSuite() {
-        openURL("https://sparksuiteapps.com")
     }
 
     private func openURL(_ string: String) {
