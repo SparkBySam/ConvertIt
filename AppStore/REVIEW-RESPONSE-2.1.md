@@ -44,7 +44,7 @@ Problem: quick conversions (temp, distance, currency, hex, time zones, etc.) and
 
 Value: one hotkey opens a compact panel; type phrases like "72f to c" or use Guided menus; batch convert/rename files. On-device, privacy-first, no account.
 
-Audience: general Mac users, students, travelers, creators. Spark Suite (sparksuiteapps.com). Site: https://convertitapp.com
+Audience: general Mac users, students, travelers, creators. Spark Sundry. Site: https://convertitapp.com
 
 3) SETUP / MAIN FEATURES
 • Install → open once from Applications/Launchpad.
